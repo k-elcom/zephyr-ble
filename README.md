@@ -35,13 +35,19 @@ west update
 ### Building and running
 
 Applications live in `app/<name>/`. Run the commands from the west topdir
-(the directory containing `zephyr-ble/`), with the Python venv active:
+(the directory containing `zephyr-ble/`), with the Python venv active.
+
+| Application | Description |
+|-------------|-------------|
+| `ble_peripheral_btn_led_service` | Peripheral with a custom GATT service: buttons (read + notify) and LEDs (read + write). See its [README](app/ble_peripheral_btn_led_service/README.md). |
 
 ```shell
-west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/<name> -p auto
+west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_peripheral_btn_led_service -p auto
 ```
 
-Once built, flash it with:
+`nrf54l15dk/nrf54l15/cpuapp` is the primary target; any board with `sw0..sw3`
+and `led0..led3` devicetree aliases works. The application has no extra build
+options. Once built, flash it with:
 
 ```shell
 west flash
