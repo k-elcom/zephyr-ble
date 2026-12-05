@@ -40,14 +40,29 @@ Applications live in `app/<name>/`. Run the commands from the west topdir
 | Application | Description |
 |-------------|-------------|
 | `ble_peripheral_btn_led_service` | Peripheral with a custom GATT service: buttons (read + notify) and LEDs (read + write). See its [README](app/ble_peripheral_btn_led_service/README.md). |
+| `ble_central_btn_led_service` | Central for the service above: scans, connects, discovers, subscribes; its buttons drive the peripheral's LEDs and vice versa. See its [README](app/ble_central_btn_led_service/README.md). |
 
 ```shell
 west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_peripheral_btn_led_service -p auto
+west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_central_btn_led_service -p auto
 ```
 
 `nrf54l15dk/nrf54l15/cpuapp` is the primary target; any board with `sw0..sw3`
-and `led0..led3` devicetree aliases works. The application has no extra build
-options. Once built, flash it with:
+and `led0..led3` devicetree aliases works.
+
+Build options:
+
+- `ble_peripheral_btn_led_service`: none.
+- `ble_central_btn_led_service`: `-DCONFIG_BT_GATT_AUTO_DISCOVER_CCC=y` builds
+  the client variant where the stack discovers the CCC descriptor
+  (`src/btn_led_client_ad.c` instead of `src/btn_led_client.c`):
+
+  ```shell
+  west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_central_btn_led_service -p auto \
+  	-- -DCONFIG_BT_GATT_AUTO_DISCOVER_CCC=y
+  ```
+
+Once built, flash it with:
 
 ```shell
 west flash
