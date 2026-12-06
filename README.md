@@ -12,42 +12,6 @@ they can be moved to any other board supported by Zephyr. They build on clean
 This repository is pinned to the Zephyr 4.4 release line (see
 [west.yml](west.yml)).
 
-> **Note:** this directory is based on the default Zephyr
-> [example-application](https://github.com/zephyrproject-rtos/example-application)
-> and still contains parts of that template (the sample app, `custom_plank`
-> board, drivers, libraries, documentation boilerplate, etc.). They will be
-> replaced by the BLE samples over time. The template description below is
-> kept for reference.
-
-## About the example-application template
-
-The upstream template serves as a reference on how to structure Zephyr-based
-applications. Some of the features it demonstrates are:
-
-- Basic [Zephyr application][app_dev] skeleton
-- [Zephyr workspace applications][workspace_app]
-- [Zephyr modules][modules]
-- [West T2 topology][west_t2]
-- [Custom boards][board_porting]
-- Custom [devicetree bindings][bindings]
-- Out-of-tree [drivers][drivers]
-- Out-of-tree libraries
-- Example CI configuration (using GitHub Actions)
-- Custom [west extension][west_ext]
-- Custom [Zephyr runner][runner_ext]
-- Doxygen and Sphinx documentation boilerplate
-
-[app_dev]: https://docs.zephyrproject.org/latest/develop/application/index.html
-[workspace_app]: https://docs.zephyrproject.org/latest/develop/application/index.html#zephyr-workspace-app
-[modules]: https://docs.zephyrproject.org/latest/develop/modules.html
-[west_t2]: https://docs.zephyrproject.org/latest/develop/west/workspaces.html#west-t2
-[board_porting]: https://docs.zephyrproject.org/latest/guides/porting/board_porting.html
-[bindings]: https://docs.zephyrproject.org/latest/guides/dts/bindings.html
-[drivers]: https://docs.zephyrproject.org/latest/reference/drivers/index.html
-[zephyr]: https://github.com/zephyrproject-rtos/zephyr
-[west_ext]: https://docs.zephyrproject.org/latest/develop/west/extensions.html
-[runner_ext]: https://docs.zephyrproject.org/latest/develop/modules.html#external-runners
-
 ## Getting Started
 
 Before getting started, make sure you have a proper Zephyr development
@@ -70,69 +34,24 @@ west update
 
 ### Building and running
 
-To build the application, run the following command:
+Applications live in `app/<name>/`. Run the commands from the west topdir
+(the directory containing `zephyr-meetup-ble/`), with the Python venv active:
 
 ```shell
-cd zephyr-meetup-ble
-west build -b $BOARD app
+west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-meetup-ble/app/<name> -p auto
 ```
 
-where `$BOARD` is the target board, e.g. `nrf54l15dk/nrf54l15/cpuapp`.
-
-You can use the `custom_plank` board found in this
-repository. Note that Zephyr sample boards may be used if an
-appropriate overlay is provided (see `app/boards`).
-
-A sample debug configuration is also provided. To apply it, run the following
-command:
-
-```shell
-west build -b $BOARD app -- -DEXTRA_CONF_FILE=debug.conf
-```
-
-Once you have built the application, run the following command to flash it:
+Once built, flash it with:
 
 ```shell
 west flash
 ```
 
-### Testing
+### Build check (CI)
 
-To execute Twister integration tests, run the following command:
-
-```shell
-west twister -T tests --integration
-```
-
-### Documentation
-
-A minimal documentation setup is provided for Doxygen and Sphinx. To build the
-documentation first change to the ``doc`` folder:
+CI builds every application and variant for the nRF54L15 DK with Twister.
+To run the same check locally:
 
 ```shell
-cd doc
+west twister -T zephyr-meetup-ble/app --integration
 ```
-
-Before continuing, check if you have Doxygen installed. It is recommended to
-use the same Doxygen version used in [CI](.github/workflows/docs.yml). To
-install Sphinx, make sure you have a Python installation in place and run:
-
-```shell
-pip install -r requirements.txt
-```
-
-API documentation (Doxygen) can be built using the following command:
-
-```shell
-doxygen
-```
-
-The output will be stored in the ``_build_doxygen`` folder. Similarly, the
-Sphinx documentation (HTML) can be built using the following command:
-
-```shell
-make html
-```
-
-The output will be stored in the ``_build_sphinx`` folder. You may check for
-other output formats other than HTML by running ``make help``.

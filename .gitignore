@@ -9,8 +9,7 @@
 # build
 /build*
 /twister-out*
+build/
+.cache/
 
 __pycache__/
-
-# docs
-/doc/_build*
