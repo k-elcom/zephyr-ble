@@ -1,0 +1,3 @@
+# Host script for app/ble_peripheral_stream (stream.py). Tested with bleak 3.1;
+# the L2CAP ways also need Linux and Python >= 3.14.
+bleak

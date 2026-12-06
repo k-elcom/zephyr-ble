@@ -41,10 +41,12 @@ Applications live in `app/<name>/`. Run the commands from the west topdir
 |-------------|-------------|
 | `ble_peripheral_btn_led_service` | Peripheral with a custom GATT service: buttons (read + notify) and LEDs (read + write). See its [README](app/ble_peripheral_btn_led_service/README.md). |
 | `ble_central_btn_led_service` | Central for the service above: scans, connects, discovers, subscribes; its buttons drive the peripheral's LEDs and vice versa. See its [README](app/ble_central_btn_led_service/README.md). |
+| `ble_peripheral_stream` | Takes up to 128 KB into RAM and sends it back, over GATT (chunks with sequence numbers, optionally acknowledged) or an L2CAP CoC (the data just streamed; standard `recv` or `seg_recv` API), chosen at runtime through a control characteristic; a CRC characteristic checks the upload. Host script in [scripts/](scripts/). See its [README](app/ble_peripheral_stream/README.md). |
 
 ```shell
 west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_peripheral_btn_led_service -p auto
 west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_central_btn_led_service -p auto
+west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_peripheral_stream -p auto
 ```
 
 `nrf54l15dk/nrf54l15/cpuapp` is the primary target; any board with `sw0..sw3`
@@ -61,12 +63,32 @@ Build options:
   west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_central_btn_led_service -p auto \
   	-- -DCONFIG_BT_GATT_AUTO_DISCOVER_CCC=y
   ```
+- `ble_peripheral_stream`: none; one build offers every transfer method.
 
 Once built, flash it with:
 
 ```shell
 west flash
 ```
+
+### Host scripts
+
+[scripts/](scripts/) holds the PC side of `ble_peripheral_stream`:
+`stream.py` uploads random data, downloads it again, verifies it, and prints
+the progress, time and KB/s of each direction. Install the dependencies once
+(with the venv active), then pick the transfer method:
+
+```shell
+pip install -r zephyr-ble/scripts/requirements.txt
+python zephyr-ble/scripts/stream.py gatt       # write commands, notifications
+python zephyr-ble/scripts/stream.py gatt-ack   # write requests, indications
+python zephyr-ble/scripts/stream.py l2cap      # L2CAP CoC, device uses the recv API
+python zephyr-ble/scripts/stream.py l2cap-seg  # L2CAP CoC, device uses the seg_recv API
+```
+
+Options: `--name` (default "BLE Stream"), `--address`, `--size` (default
+131072). It uses [bleak](https://github.com/hbldh/bleak); the L2CAP methods
+use Linux kernel Bluetooth sockets and need Linux and Python 3.14 or newer.
 
 ### Build check (CI)
 
