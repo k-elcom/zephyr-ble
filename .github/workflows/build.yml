@@ -44,7 +44,7 @@ jobs:
           fi
 
   # Zephyr 4.4 is the main pin (west.yml). 4.5 (west-4.5.yml) is built too,
-  # to compare the samples on both.
+  # because the blocking samples are there to compare the two.
   build:
     name: Build samples (Zephyr ${{ matrix.zephyr }})
     needs: changes

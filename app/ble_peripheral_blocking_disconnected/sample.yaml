@@ -1,0 +1,13 @@
+sample:
+  name: BLE peripheral blocking in disconnected()
+  description: Works on Zephyr 4.4, misbehaves on 4.5 - disconnected() waits for a reconnection that only the Bluetooth RX thread reports
+common:
+  tags:
+    - bluetooth
+  build_only: true
+  integration_platforms:
+    - nrf54l15dk/nrf54l15/cpuapp
+tests:
+  sample.bluetooth.peripheral_blocking_disconnected:
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp

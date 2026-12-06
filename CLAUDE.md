@@ -14,7 +14,7 @@ Small, self-contained Bluetooth LE samples built on the **Zephyr BLE host/contro
 
 Pinned to the **Zephyr 4.4 release line** in [west.yml](west.yml) (`revision: v4.4.2`), not `main`. Do not move it back to `main`; bump to a newer 4.4.x tag deliberately. Check the 4.4 docs/migration guide rather than assuming `main` APIs exist.
 
-[west-4.5.yml](west-4.5.yml) (`revision: v4.5.0`, same module allowlist) exists only to compare the samples with Zephyr 4.5. Every sample must still build on both; 4.4 stays the main pin. The 4.5 build uses a second west topdir next to the 4.4 one (same venv); build the apps of this repo from there by their path in the 4.4 topdir, so edits apply to both.
+[west-4.5.yml](west-4.5.yml) (`revision: v4.5.0`, same module allowlist) exists only to compare the samples with Zephyr 4.5: the `ble_peripheral_blocking_*` samples work on 4.4 and misbehave on 4.5, by design. Every sample must still build on both; 4.4 stays the main pin. The 4.5 build uses a second west topdir next to the 4.4 one (same venv); build the apps of this repo from there by their path in the 4.4 topdir, so edits apply to both.
 
 ## Workspace layout
 

@@ -43,12 +43,19 @@ Applications live in `app/<name>/`. Run the commands from the west topdir
 | `ble_peripheral_btn_led_service` | Peripheral with a custom GATT service: buttons (read + notify) and LEDs (read + write). See its [README](app/ble_peripheral_btn_led_service/README.md). |
 | `ble_central_btn_led_service` | Central for the service above: scans, connects, discovers, subscribes; its buttons drive the peripheral's LEDs and vice versa. See its [README](app/ble_central_btn_led_service/README.md). |
 | `ble_peripheral_stream` | Takes up to 128 KB into RAM and sends it back, over GATT (chunks with sequence numbers, optionally acknowledged) or an L2CAP CoC (the data just streamed; standard `recv` or `seg_recv` API), chosen at runtime through a control characteristic; a CRC characteristic checks the upload. Host script in [scripts/](scripts/). See its [README](app/ble_peripheral_stream/README.md). |
+| `ble_peripheral_blocking_recv` | Trap for Zephyr 4.4 → 4.5, bad practice on purpose: an L2CAP channel's `recv()` waits for a PHY update. Works on 4.4, hangs on 4.5, where `recv()` runs in the Bluetooth RX thread. See its [README](app/ble_peripheral_blocking_recv/README.md). |
+| `ble_peripheral_blocking_disconnected` | Trap for Zephyr 4.4 → 4.5, bad practice on purpose: `disconnected()` waits for the peer to reconnect. Works on 4.4; on 4.5, where `disconnected()` runs in the Bluetooth RX thread, the wait always runs out. See its [README](app/ble_peripheral_blocking_disconnected/README.md). |
 
 ```shell
 west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_peripheral_btn_led_service -p auto
 west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_central_btn_led_service -p auto
 west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_peripheral_stream -p auto
+west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_peripheral_blocking_recv -p auto
+west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/ble_peripheral_blocking_disconnected -p auto
 ```
+
+The blocking samples are there to be built on Zephyr 4.5 as well, with the same
+commands (see [Zephyr 4.5](#zephyr-45)).
 
 `nrf54l15dk/nrf54l15/cpuapp` is the primary target; any board with `sw0..sw3`
 and `led0..led3` devicetree aliases works.
@@ -65,6 +72,8 @@ Build options:
   	-- -DCONFIG_BT_GATT_AUTO_DISCOVER_CCC=y
   ```
 - `ble_peripheral_stream`: none; one build offers every transfer method.
+- `ble_peripheral_blocking_recv`: none.
+- `ble_peripheral_blocking_disconnected`: none.
 
 Once built, flash it with:
 
@@ -74,8 +83,9 @@ west flash
 
 ### Host scripts
 
-[scripts/](scripts/) holds the PC side of `ble_peripheral_stream`:
-`stream.py` uploads random data, downloads it again, verifies it, and prints
+[scripts/](scripts/) holds the PC side of the samples.
+
+`stream.py`, for `ble_peripheral_stream`, uploads random data, downloads it again, verifies it, and prints
 the progress, time and KB/s of each direction. Install the dependencies once
 (with the venv active), then pick the transfer method:
 
@@ -90,6 +100,18 @@ python zephyr-ble/scripts/stream.py l2cap-seg  # L2CAP CoC, device uses the seg_
 Options: `--name` (default "BLE Stream"), `--address`, `--size` (default
 131072). It uses [bleak](https://github.com/hbldh/bleak); the L2CAP methods
 use Linux kernel Bluetooth sockets and need Linux and Python 3.14 or newer.
+
+`blocking.py` drives the two blocking samples, and reports whether the device
+answered:
+
+```shell
+python zephyr-ble/scripts/blocking.py phy        # ble_peripheral_blocking_recv
+python zephyr-ble/scripts/blocking.py reconnect  # ble_peripheral_blocking_disconnected
+```
+
+Options: `--name` (default: the sample's device name), `--address`, `--count`
+(`phy`: messages to send, default 3). `phy` uses an L2CAP channel, so it needs
+Linux and Python 3.14 or newer.
 
 ### Zephyr 4.5
 

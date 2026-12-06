@@ -1,0 +1,13 @@
+sample:
+  name: BLE peripheral blocking in L2CAP recv()
+  description: Works on Zephyr 4.4, hangs on 4.5 - recv() waits for a PHY update that only the Bluetooth RX thread reports
+common:
+  tags:
+    - bluetooth
+  build_only: true
+  integration_platforms:
+    - nrf54l15dk/nrf54l15/cpuapp
+tests:
+  sample.bluetooth.peripheral_blocking_recv:
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
