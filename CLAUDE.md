@@ -14,6 +14,8 @@ Small, self-contained Bluetooth LE samples built on the **Zephyr BLE host/contro
 
 Pinned to the **Zephyr 4.4 release line** in [west.yml](west.yml) (`revision: v4.4.2`), not `main`. Do not move it back to `main`; bump to a newer 4.4.x tag deliberately. Check the 4.4 docs/migration guide rather than assuming `main` APIs exist.
 
+[west-4.5.yml](west-4.5.yml) (`revision: v4.5.0`, same module allowlist) exists only to compare the samples with Zephyr 4.5. Every sample must still build on both; 4.4 stays the main pin. The 4.5 build uses a second west topdir next to the 4.4 one (same venv); build the apps of this repo from there by their path in the 4.4 topdir, so edits apply to both.
+
 ## Workspace layout
 
 ```
@@ -31,9 +33,9 @@ my-workspace/             # west topdir — NOT versioned
 
 ## Repository state
 
-Started from the Zephyr example-application template; the template was adapted in the commit right after "Initial commit" (`repo: Adapt the example-application template`). What remains: `west.yml`, `README.md`, `.github/` and `scripts/` (host tools such as `stream.py`); samples go in `app/<name>/`. There is no Zephyr module (`zephyr/module.yml`), no custom board, driver, library or unit-test tree; samples are plain applications.
+Started from the Zephyr example-application template; the template was adapted in the commit right after "Initial commit" (`repo: Adapt the example-application template`). What remains: `west.yml`, `west-4.5.yml`, `README.md`, `.github/` and `scripts/` (host tools such as `stream.py`); samples go in `app/<name>/`. There is no Zephyr module (`zephyr/module.yml`), no custom board, driver, library or unit-test tree; samples are plain applications.
 
-CI ([.github/workflows/build.yml](.github/workflows/build.yml)) is a Twister **build-only** check, `west twister -T app --integration`, on Ubuntu: on push to `main` and on PRs (`.md`-only changes skipped), plus a daily run that is skipped when `main` has no new commits since the last successful daily build. A new sample is covered automatically once it has a `sample.yaml` with `build_only: true` and `nrf54l15dk/nrf54l15/cpuapp` in `integration_platforms` / `platform_allow`; add a scenario with `extra_configs` for each build option listed in README. Run the same check locally from the topdir: `west twister -T zephyr-meetup-ble/app --integration`.
+CI ([.github/workflows/build.yml](.github/workflows/build.yml)) is a Twister **build-only** check, `west twister -T app --integration`, on Ubuntu, once per manifest (`west.yml` = Zephyr 4.4, `west-4.5.yml` = Zephyr 4.5): on push to `main` and on PRs (`.md`-only changes skipped), plus a daily run that is skipped when `main` has no new commits since the last successful daily build. A new sample is covered automatically once it has a `sample.yaml` with `build_only: true` and `nrf54l15dk/nrf54l15/cpuapp` in `integration_platforms` / `platform_allow`; add a scenario with `extra_configs` for each build option listed in README. Run the same check locally from the topdir: `west twister -T zephyr-meetup-ble/app --integration`.
 
 ## Build / run
 

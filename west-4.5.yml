@@ -1,0 +1,24 @@
+# Copyright (c) 2021 Nordic Semiconductor ASA
+# SPDX-License-Identifier: Apache-2.0
+
+# Zephyr 4.5, only to compare the samples with 4.4: west.yml stays the main
+# pin. The blocking samples work on 4.4 and hang on 4.5, see their READMEs.
+#
+#   west init -m https://github.com/k-elcom/zephyr-meetup-ble --mr main --mf west-4.5.yml ws-4.5
+
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.5.0
+      import:
+        # The same modules as west.yml.
+        name-allowlist:
+          - cmsis_6
+          - hal_nordic
+          - mbedtls
+          - tf-psa-crypto

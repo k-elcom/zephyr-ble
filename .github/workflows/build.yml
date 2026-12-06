@@ -43,11 +43,21 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+  # Zephyr 4.4 is the main pin (west.yml). 4.5 (west-4.5.yml) is built too,
+  # to compare the samples on both.
   build:
-    name: Build samples
+    name: Build samples (Zephyr ${{ matrix.zephyr }})
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.changed != 'false' }}
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - zephyr: "4.4"
+            manifest: west.yml
+          - zephyr: "4.5"
+            manifest: west-4.5.yml
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,6 +74,8 @@ jobs:
         uses: zephyrproject-rtos/action-zephyr-setup@be8136a8bba01580485d98b7ad2d32477c36a49a # v1.0.15
         with:
           app-path: zephyr-meetup-ble
+          manifest-file-name: ${{ matrix.manifest }}
+          ccache-cache-key: zephyr-${{ matrix.zephyr }}
           toolchains: arm-zephyr-eabi
 
       - name: Build samples (twister)
