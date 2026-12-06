@@ -1,0 +1,13 @@
+sample:
+  name: BLE peripheral data stream
+  description: Upload/download 128 KB (kept in RAM) over GATT or an L2CAP CoC, chosen at runtime
+common:
+  tags:
+    - bluetooth
+  build_only: true
+  integration_platforms:
+    - nrf54l15dk/nrf54l15/cpuapp
+tests:
+  sample.bluetooth.peripheral_stream:
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
