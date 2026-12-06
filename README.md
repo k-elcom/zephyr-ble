@@ -10,7 +10,8 @@ they can be moved to any other board supported by Zephyr. They build on clean
 (NCS) as well; a separate `west-ncs.yml` manifest is planned for that purpose.
 
 This repository is pinned to the Zephyr 4.4 release line (see
-[west.yml](west.yml)).
+[west.yml](west.yml)). [west-4.5.yml](west-4.5.yml) builds the same samples
+against Zephyr 4.5, for comparison (see [Zephyr 4.5](#zephyr-45)).
 
 ## Getting Started
 
@@ -90,10 +91,26 @@ Options: `--name` (default "BLE Stream"), `--address`, `--size` (default
 131072). It uses [bleak](https://github.com/hbldh/bleak); the L2CAP methods
 use Linux kernel Bluetooth sockets and need Linux and Python 3.14 or newer.
 
+### Zephyr 4.5
+
+To build the samples against Zephyr 4.5, set up a second workspace from
+[west-4.5.yml](west-4.5.yml), and build there:
+
+```shell
+west init -m https://github.com/k-elcom/zephyr-ble --mr main --mf west-4.5.yml my-workspace-4.5
+cd my-workspace-4.5
+west update
+west build -b nrf54l15dk/nrf54l15/cpuapp zephyr-ble/app/<name> -p auto
+```
+
+The commands are the same as on 4.4. The main pin stays 4.4; 4.5 is there to
+compare.
+
 ### Build check (CI)
 
-CI builds every application and variant for the nRF54L15 DK with Twister.
-To run the same check locally:
+CI builds every application and variant for the nRF54L15 DK with Twister, on
+Zephyr 4.4 and on Zephyr 4.5. To run the same check locally, from the topdir
+of each workspace:
 
 ```shell
 west twister -T zephyr-ble/app --integration
